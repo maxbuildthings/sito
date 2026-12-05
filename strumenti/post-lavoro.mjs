@@ -53,6 +53,9 @@ const ALTO = 47, SAFARI = 80, W = 390, H = 844;
     const p = await ctx.newPage();
     await p.goto(voce.split('|')[0], { waitUntil: 'networkidle' });
     await p.waitForTimeout(2500);
+    // banner dei cookie: si rifiuta, così non copre il sito nella foto
+    const rifiuta = p.getByRole('button', { name: /^(rifiuta|rifiuto|reject|decline)/i }).first();
+    if (await rifiuta.isVisible().catch(() => false)) { await rifiuta.click().catch(() => {}); await p.waitForTimeout(800); }
     await p.screenshot({ path: dentro(`schermo-${i + 1}.png`) });
     await p.close();
   }
