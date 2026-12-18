@@ -1,5 +1,5 @@
 // Manda le mail ai contatti da ciao@maxbuildthings.com (servizio Resend, chiave nel Portachiavi).
-// Uso: node strumenti/manda-mail.mjs <invii.json> [--prova] [--vai]
+// Uso: node strumenti/manda-mail.mjs <invii.json> [--prova] [--vai] [--risposta]
 //   senza --vai: mostra cosa manderebbe e basta.
 //   --prova: manda tutto alla casella del marchio (quella dell'account) invece che ai destinatari.
 // invii.json: [{ "nome": "...", "email": "...", "oggetto": "...", "testo": "..." }]
@@ -17,6 +17,8 @@ const [file, ...opzioni] = process.argv.slice(2);
 if (!file) { console.error('Uso: node strumenti/manda-mail.mjs <invii.json> [--prova] [--vai]'); process.exit(1); }
 const prova = opzioni.includes('--prova');
 const vai = opzioni.includes('--vai');
+// --risposta: è la risposta a chi ci ha scritto, quindi non salta chi è già nel registro.
+const risposta = opzioni.includes('--risposta');
 
 const DA = 'Max · maxbuildthings <ciao@maxbuildthings.com>';
 // La prova va alla casella con cui è registrato l'account (la voce del Portachiavi la conosce).
@@ -31,7 +33,7 @@ const pausa = ms => new Promise(r => setTimeout(r, ms));
 for (const m of invii) {
   const email = m.email.trim().toLowerCase();
   if (esclusi.includes(m.nome.toLowerCase())) { console.log(`SALTO (escluso) ${m.nome}`); continue; }
-  if (!prova && giaFatti.includes(`<${email}>`)) { console.log(`SALTO (già scritto) ${m.nome}`); continue; }
+  if (!prova && !risposta && giaFatti.includes(`<${email}>`)) { console.log(`SALTO (già scritto) ${m.nome}`); continue; }
   const a = prova ? PROVA_A : email;
   if (!vai) { console.log(`--- a ${a} · ${m.oggetto}\n${m.testo}\n`); continue; }
   const r = await fetch('https://api.resend.com/emails', {
