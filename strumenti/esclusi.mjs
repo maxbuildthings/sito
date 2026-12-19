@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'promo', 'contatti', 'esclusi.md');
 export const norma = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const comuni = new Set('centro estetico estetica bistrot beauty nails villaggio pasticceria panetteria ristorante pizzeria agriturismo hotel albergo bottega studio cantina azienda agricola umbria perugia marsciano'.split(' '));
+const comuni = new Set(('centro estetico estetica bistrot beauty nails villaggio pasticceria panetteria ristorante pizzeria agriturismo hotel albergo bottega studio cantina azienda agricola umbria perugia marsciano ' +
+  'verde verdi umbra umbro colle colli casale villa borgo valle poggio podere tenuta fattoria locanda osteria trattoria ' +
+  'residenza country house dolce bella antico antica vecchio vecchia piccolo piccola natura').split(' '));
 const parole = s => s.split(' ').filter(p => p.length >= 5 && !comuni.has(p));
 const nomi = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(r => r.startsWith('- '))
   .map(r => norma(r.slice(2).split(/[,(—:]/)[0])).filter(n => n.length > 3) : [];
