@@ -33,6 +33,10 @@ for (const f of file) {
 }
 
 const totale = [...zone.values()].reduce((n, l) => n + l.length, 0);
+const dubbi = [...zone.values()].flat().filter(c => c.dubbio).length;
+const spunta = dubbi
+  ? `Sono spuntate le ${totale - dubbi} col difetto più chiaro; le ${dubbi} senza spunta sono più deboli (solo l'anno vecchio in fondo alla pagina, o il sito forse esiste altrove): spuntale se ti convincono.`
+  : 'Sono spuntate tutte.';
 const gruppi = [...zone].map(([z, lista]) => `<fieldset data-domanda="${esc(z)}"><legend>${esc(z)} · ${lista.length}</legend>${lista.map(c => `
 <label class="voce"><input type="checkbox" value="${esc(c.nome)}"${c.dubbio ? '' : ' checked'}>
 <span><b>${esc(c.nome)}</b> <i>· ${esc(c.tipo || '')}${c.comune ? ' · ' + esc(c.comune) : ''}</i><br>
@@ -48,7 +52,7 @@ details{margin-top:4px}summary{cursor:pointer;font-size:.85em;opacity:.75}
 fieldset{margin:14px 0;border:1px solid #8883;border-radius:10px;padding:6px 12px}legend{font-weight:700;padding:0 6px}
 </style></head><body>
 <h2>A chi scrivo: ${totale} attività nuove</h2>
-<p class="kit-nota">Trovate in ${zone.size} zone. Ognuna ha un'email pubblica e un difetto del sito che il bot ha controllato (o nessun sito). Sono spuntate tutte: <b>togli chi non va contattato</b> o chi non ti convince. Apri «la mail» per leggere cosa riceve.</p>
+<p class="kit-nota">Trovate in ${zone.size} zone. Ognuna ha un'email pubblica e un difetto del sito che il bot ha controllato (o nessun sito). ${spunta} <b>Togli chi non va contattato</b> o chi non ti convince. Apri «la mail» per leggere cosa riceve.</p>
 <form class="kit-scelte" data-domanda="Scrivi a queste attività">${gruppi}
 <textarea data-domanda="Note" placeholder="Es.: togli X, è cliente; manda lunedì mattina"></textarea></form>
 ${tolti.length ? `<p class="kit-nota">Tolti in automatico: ${esc(tolti.join(', '))}.</p>` : ''}
