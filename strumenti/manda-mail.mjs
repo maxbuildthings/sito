@@ -4,15 +4,15 @@
 //   --prova: manda tutto alla casella del marchio (quella dell'account) invece che ai destinatari.
 // invii.json: [{ "nome": "...", "email": "...", "oggetto": "...", "testo": "..." }]
 // Registro: promo/contatti/inviati.md (chi è già lì non riceve una seconda mail).
-// Esclusi: promo/contatti/esclusi.md (se il nome compare lì, salta).
+// Esclusi: promo/contatti/esclusi.md (controllo in esclusi.mjs, anche con una parola del nome in comune).
 import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escluso } from './esclusi.mjs';
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), '..');
 const registro = join(radice, 'promo/contatti/inviati.md');
-const fileEsclusi = join(radice, 'promo/contatti/esclusi.md');
 const [file, ...opzioni] = process.argv.slice(2);
 if (!file) { console.error('Uso: node strumenti/manda-mail.mjs <invii.json> [--prova] [--vai]'); process.exit(1); }
 const prova = opzioni.includes('--prova');
@@ -27,12 +27,11 @@ const chiave = execFileSync('security', ['find-generic-password', '-s', 'Fabbric
 
 const invii = JSON.parse(readFileSync(file, 'utf8'));
 const giaFatti = existsSync(registro) ? readFileSync(registro, 'utf8').toLowerCase() : '';
-const esclusi = existsSync(fileEsclusi) ? readFileSync(fileEsclusi, 'utf8').toLowerCase() : '';
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 
 for (const m of invii) {
   const email = m.email.trim().toLowerCase();
-  if (esclusi.includes(m.nome.toLowerCase())) { console.log(`SALTO (escluso) ${m.nome}`); continue; }
+  if (escluso(m.nome)) { console.log(`SALTO (escluso) ${m.nome}`); continue; }
   if (!prova && !risposta && giaFatti.includes(`<${email}>`)) { console.log(`SALTO (già scritto) ${m.nome}`); continue; }
   const a = prova ? PROVA_A : email;
   if (!vai) { console.log(`--- a ${a} · ${m.oggetto}\n${m.testo}\n`); continue; }
